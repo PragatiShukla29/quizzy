@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% if current_user %}
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem;">
+    <div>
+      <h1 style="font-size:1.3rem;font-weight:800;margin-bottom:.2rem;">
+        👋 Welcome, <span style="color:var(--primary);">{{ current_user.username }}</span>
+      </h1>
+      <p style="font-size:.8rem;color:var(--text-muted);">Ready to test your knowledge today?</p>
+    </div>
+    <a href="{{ url_for('start_quiz') }}" class="btn btn-primary" style="font-size:.85rem;padding:.55rem 1.25rem;">
+      ⚡ Start Quiz
+    </a>
+  </div>
+
+  <!-- Stats summary -->
+  {% if recent_scores %}
+  <div class="stats-row" style="margin-bottom:1.25rem;">
+    <div class="stat-box">
+      <div class="sl">Total Quizzes</div>
+      <div class="sv" style="color:var(--primary);">{{ recent_scores|length }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">Best Score</div>
+      <div class="sv" style="color:var(--success);">{{ recent_scores|map(attribute='score')|max|round(1) }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">Best Accuracy</div>
+      <div class="sv" style="color:var(--warning);">{{ recent_scores|map(attribute='accuracy')|max|round(1) }}%</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem;">
+      <h2 style="font-size:.9rem;font-weight:700;margin:0;">📊 Recent Activity</h2>
+      <a href="{{ url_for('leaderboard') }}" style="font-size:.75rem;color:var(--primary);text-decoration:none;">View leaderboard →</a>
+    </div>
+    {% if recent_scores %}
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Difficulty</th>
+          <th>Score</th>
+          <th>Accuracy</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in recent_scores %}
+        <tr>
+          <td style="color:var(--text-muted);font-size:.78rem;">{{ s.timestamp.strftime('%d %b, %H:%M') }}</td>
+          <td><span class="badge badge-mixed">{{ s.category }}</span></td>
+          <td>
+            {% set d = s.difficulty|lower %}
+            <span class="badge badge-{{ d }}">{{ s.difficulty }}</span>
+          </td>
+          <td>
+            <strong style="color:{% if s.score > 0 %}var(--success){% elif s.score < 0 %}var(--danger){% else %}var(--text-muted){% endif %};">
+              {{ s.score }}
+            </strong>
+            <span style="color:var(--text-muted);font-size:.75rem;"> / {{ s.total }}</span>
+          </td>
+          <td style="color:var(--text-light);">{{ s.accuracy|round(1) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:2.5rem 0;color:var(--text-muted);">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🎯</div>
+      <div style="font-size:.85rem;">No quizzes taken yet. Start your first one!</div>
+    </div>
+    {% endif %}
+  </div>
+
+{% else %}
+  <!-- Landing page for guests -->
+  <div style="text-align:center;padding:3rem 1rem;">
+    <div style="font-size:3.5rem;margin-bottom:1rem;animation:bounce 2s infinite;">⚡</div>
+    <h1 style="font-size:2rem;font-weight:800;margin-bottom:.75rem;background:linear-gradient(135deg,var(--primary),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+      Welcome to Quizzy
+    </h1>
+    <p style="color:var(--text-muted);max-width:480px;margin:0 auto 2rem;font-size:.9rem;line-height:1.7;">
+      Challenge yourself with adaptive MCQs across Programming &amp; Aptitude.
+      Compete on leaderboards with negative marking for a real exam experience.
+    </p>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem;">
+      <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding:.65rem 1.75rem;font-size:.9rem;">Sign In</a>
+      <a href="{{ url_for('register') }}" class="btn btn-ghost" style="padding:.65rem 1.75rem;font-size:.9rem;">Create Account</a>
+    </div>
+    <!-- Feature pills -->
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      {% for feat in [('🧮','Aptitude'),('💻','Programming'),('⏱️','Timed Quiz'),('📉','Negative Marking'),('🏆','Leaderboard')] %}
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:.35rem .9rem;font-size:.78rem;color:var(--text-light);">
+        {{ feat[0] }} {{ feat[1] }}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <style>
+    @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  </style>
+{% endif %}
+{% endblock %}

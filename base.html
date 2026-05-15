@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Quizzy{% endblock %} — Online Quiz System</title>
+  <meta name="description" content="Test your knowledge with Quizzy — adaptive MCQs with negative marking.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="navbar-brand">⚡ Quizzy</a>
+    <div class="nav-links">
+      {% if current_user %}
+        <a href="{{ url_for('index') }}">Dashboard</a>
+        <a href="{{ url_for('leaderboard') }}">Leaderboard</a>
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin') }}">Admin</a>
+        {% endif %}
+        <a href="{{ url_for('start_quiz') }}" class="btn btn-primary" style="padding:.35rem .85rem;font-size:.78rem;">+ Quiz</a>
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost" style="padding:.35rem .85rem;font-size:.78rem;">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding:.35rem .85rem;font-size:.78rem;">Sign Up</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% block full_content %}
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+  {% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Result{% endblock %}
+{% block content %}
+
+<!-- Score summary card -->
+<div class="card" style="margin-bottom:1rem;text-align:center;">
+  <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:.5rem;text-transform:uppercase;letter-spacing:.05em;">
+    {{ score.category }} · {{ score.difficulty }}
+  </div>
+
+  <div class="score-ring">
+    <div class="score-big {% if score.score > 0 %}score-positive{% elif score.score < 0 %}score-negative{% else %}score-zero{% endif %}">
+      {{ score.score | round(2) }}
+    </div>
+    <div style="font-size:.78rem;color:var(--text-muted);">out of {{ score.total }} points</div>
+  </div>
+
+  <div class="stats-row" style="margin-top:1.25rem;">
+    <div class="stat-box">
+      <div class="sl">Accuracy</div>
+      <div class="sv" style="color:var(--primary);">{{ score.accuracy|round(1) }}%</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">✓ Correct</div>
+      <div class="sv" style="color:var(--success);">{{ score.correct_count }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">✗ Wrong</div>
+      <div class="sv" style="color:var(--danger);">{{ score.wrong_count }}</div>
+    </div>
+    <div class="stat-box">
+      <div class="sl">— Skipped</div>
+      <div class="sv" style="color:var(--text-muted);">{{ score.skipped_count }}</div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;justify-content:center;margin-top:1.25rem;flex-wrap:wrap;">
+    <a href="{{ url_for('start_quiz') }}" class="btn btn-primary" style="font-size:.82rem;">⚡ New Quiz</a>
+    <a href="{{ url_for('leaderboard') }}" class="btn btn-ghost" style="font-size:.82rem;">🏆 Leaderboard</a>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost" style="font-size:.82rem;">← Dashboard</a>
+  </div>
+</div>
+
+<!-- Detailed breakdown -->
+{% if results_data %}
+<div style="font-size:.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;">
+  Detailed Breakdown
+</div>
+{% for res in results_data %}
+<div class="result-item {% if res.is_correct %}result-correct{% elif res.user_answer %}result-incorrect{% else %}result-skipped{% endif %}">
+  <div style="font-weight:600;margin-bottom:.4rem;font-size:.85rem;">
+    {{ loop.index }}. {{ res.question }}
+  </div>
+  <div style="font-size:.78rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+    <span style="color:var(--text-muted);">Your answer:</span>
+    <strong>
+      {% if res.user_answer %}
+        {{ res.user_answer }}. {{ res.options[res.user_answer] }}
+      {% else %}
+        <span style="color:var(--text-muted);">Skipped</span>
+      {% endif %}
+    </strong>
+    {% if res.is_correct %}
+      <span style="color:var(--success);">✓ +1</span>
+    {% elif res.user_answer %}
+      <span style="color:var(--danger);">✗ −0.25</span>
+    {% endif %}
+  </div>
+  {% if not res.is_correct %}
+  <div style="margin-top:.4rem;font-size:.78rem;color:var(--text-muted);">
+    Correct: <strong style="color:var(--success);">{{ res.correct_answer }}. {{ res.options[res.correct_answer] }}</strong>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

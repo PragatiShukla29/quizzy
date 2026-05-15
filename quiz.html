@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Quiz{% endblock %}
+{% block body_class %}quiz-page{% endblock %}
+
+{% block full_content %}
+<script>
+  const questionsData = {{ questions_json | safe }};
+  const TIMER_SECS   = {{ timer_secs }};
+  const exitUrl      = "{{ url_for('index') }}";
+</script>
+
+<div class="quiz-layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────── -->
+  <aside class="quiz-sidebar">
+    <!-- Timer -->
+    <div class="sidebar-timer">
+      <span class="timer-label">⏱</span>
+      <span class="timer-value" id="timer">--:--</span>
+    </div>
+
+    <!-- Meta badges -->
+    <div class="quiz-info-badge">
+      <span class="badge badge-{{ difficulty|lower }}">{{ difficulty }}</span>
+      <span class="badge" style="background:var(--surface2);color:var(--text-muted);">{{ category }}</span>
+    </div>
+
+    <!-- Progress bar -->
+    <div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div style="font-size:.65rem;color:var(--text-muted);margin-top:3px;text-align:right;" id="progress-label">0 / {{ total_questions }}</div>
+    </div>
+
+    <!-- Navigator -->
+    <div class="nav-label">Questions</div>
+    <div class="navigator-grid" id="navigator-grid"></div>
+
+    <!-- Legend -->
+    <div class="nav-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:var(--success);"></span>Answered</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--danger);"></span>Visited</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--warning);"></span>Review</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#1e293b;border:1px solid var(--border2);"></span>Unvisited</div>
+    </div>
+
+    <!-- Exit -->
+    <button class="btn btn-danger" id="btn-exit" style="margin-top:auto;width:100%;justify-content:center;font-size:.78rem;">
+      ✕ Exit
+    </button>
+  </aside>
+
+  <!-- ── Main ────────────────────────────────────────── -->
+  <main class="quiz-main">
+    <!-- Question header -->
+    <div class="quiz-header">
+      <h2 id="question-title">Question 1</h2>
+      <span style="font-size:.75rem;color:var(--text-muted);" id="q-counter">1 of {{ total_questions }}</span>
+    </div>
+
+    <!-- Question + Options -->
+    <div class="quiz-body">
+      <div class="question-text" id="question-text">Loading…</div>
+      <div class="options-group" id="options-group"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="quiz-controls">
+      <div class="ctrl-group">
+        <button class="btn btn-ghost" id="btn-prev" style="font-size:.78rem;">← Prev</button>
+        <button class="btn btn-ghost" id="btn-next" style="font-size:.78rem;">Next →</button>
+      </div>
+      <div class="ctrl-group">
+        <button class="btn" id="btn-review" style="background:var(--warning-bg);color:var(--warning);border-color:rgba(251,191,36,.3);font-size:.78rem;">🔖 Review</button>
+        <button class="btn btn-ghost" id="btn-clear" style="font-size:.78rem;">✕ Clear</button>
+        <button class="btn btn-primary" id="btn-submit" style="font-size:.82rem;">Submit ✓</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='advanced_quiz.js') }}"></script>
+{% endblock %}

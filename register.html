@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:1.5rem;">
+      <div style="font-size:2rem;margin-bottom:.5rem;">🚀</div>
+      <div class="auth-title">Create account</div>
+      <div class="auth-sub">Join Quizzy and start testing your skills</div>
+    </div>
+    <form method="POST">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Choose a username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Choose a password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.65rem;">Create Account</button>
+    </form>
+    <p style="text-align:center;margin-top:1rem;font-size:.8rem;color:var(--text-muted);">
+      Already have an account? <a href="{{ url_for('login') }}" style="color:var(--primary);">Sign in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

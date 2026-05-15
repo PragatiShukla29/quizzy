@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem;">
+  <div>
+    <h1 style="font-size:1.2rem;font-weight:800;margin-bottom:.15rem;">🏆 Leaderboard</h1>
+    <p style="font-size:.78rem;color:var(--text-muted);">Top 10 scores across all quizzes</p>
+  </div>
+  <a href="{{ url_for('start_quiz') }}" class="btn btn-primary" style="font-size:.78rem;">⚡ Play Now</a>
+</div>
+
+<div class="card">
+  {% if top_scores %}
+  <table>
+    <thead>
+      <tr>
+        <th style="width:44px;">Rank</th>
+        <th>Player</th>
+        <th>Category</th>
+        <th>Difficulty</th>
+        <th>Score</th>
+        <th>Accuracy</th>
+        <th>Date</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in top_scores %}
+      <tr>
+        <td>
+          {% if loop.index == 1 %}
+            <span class="rank-badge rank-1">🥇</span>
+          {% elif loop.index == 2 %}
+            <span class="rank-badge rank-2">🥈</span>
+          {% elif loop.index == 3 %}
+            <span class="rank-badge rank-3">🥉</span>
+          {% else %}
+            <span class="rank-badge rank-n">{{ loop.index }}</span>
+          {% endif %}
+        </td>
+        <td style="font-weight:600;color:var(--text);">{{ s.user.username }}</td>
+        <td><span class="badge badge-mixed">{{ s.category }}</span></td>
+        <td>
+          {% set d = s.difficulty|lower %}
+          <span class="badge badge-{{ d }}">{{ s.difficulty }}</span>
+        </td>
+        <td>
+          <strong style="color:{% if s.score > 0 %}var(--success){% elif s.score < 0 %}var(--danger){% else %}var(--text-muted){% endif %};">
+            {{ s.score }}
+          </strong>
+          <span style="color:var(--text-muted);font-size:.75rem;"> / {{ s.total }}</span>
+        </td>
+        <td style="color:var(--text-light);">{{ s.accuracy|round(1) }}%</td>
+        <td style="color:var(--text-muted);font-size:.75rem;">{{ s.timestamp.strftime('%d %b') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align:center;padding:2.5rem 0;color:var(--text-muted);">
+    <div style="font-size:2rem;margin-bottom:.5rem;">🏆</div>
+    <div style="font-size:.85rem;">No scores yet. Be the first!</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

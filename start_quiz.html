@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Start Quiz{% endblock %}
+{% block content %}
+<div style="max-width:560px;margin:0 auto;">
+  <div style="margin-bottom:1.25rem;">
+    <h1 style="font-size:1.2rem;font-weight:800;margin-bottom:.25rem;">⚡ Configure Quiz</h1>
+    <p style="font-size:.8rem;color:var(--text-muted);">Pick a category and difficulty to get started.</p>
+  </div>
+
+  <form method="POST" action="{{ url_for('start_quiz') }}">
+    <!-- Category -->
+    <div class="card" style="margin-bottom:.85rem;">
+      <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;">📂 Category</div>
+      <div class="mode-grid" id="cat-grid">
+        {% set cats = [('💻','Programming','Code & Algorithms'),('🧮','Aptitude','Math & Reasoning'),('🔀','Mixed','All categories')] %}
+        {% for icon,name,desc in cats %}
+        <label class="mode-card" id="cat-{{ loop.index }}">
+          <input type="radio" name="category" value="{{ name }}" style="display:none;"
+            {% if loop.first %}checked{% endif %}>
+          <div class="mc-icon">{{ icon }}</div>
+          <div class="mc-name">{{ name }}</div>
+          <div class="mc-desc">{{ desc }}</div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="card" style="margin-bottom:.85rem;">
+      <div style="font-size:.75rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.75rem;">🎯 Difficulty</div>
+      <div class="mode-grid" id="diff-grid">
+        {% set diffs = [('🟢','Easy','5 questions · ~4 min'),('🟡','Medium','10 questions · 10 min'),('🔴','Hard','15 questions · ~19 min'),('🔀','Mixed','10 random questions')] %}
+        {% for icon,name,desc in diffs %}
+        <label class="mode-card" id="diff-{{ loop.index }}">
+          <input type="radio" name="difficulty" value="{{ name }}" style="display:none;"
+            {% if loop.index == 2 %}checked{% endif %}>
+          <div class="mc-icon">{{ icon }}</div>
+          <div class="mc-name">{{ name }}</div>
+          <div class="mc-desc">{{ desc }}</div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.7rem;font-size:.9rem;">
+      Start Quiz →
+    </button>
+  </form>
+</div>
+
+<script>
+  // Highlight selected mode cards
+  document.querySelectorAll('#cat-grid .mode-card, #diff-grid .mode-card').forEach(card => {
+    const radio = card.querySelector('input[type="radio"]');
+    if (radio.checked) card.classList.add('selected');
+    card.addEventListener('click', () => {
+      card.closest('.mode-grid').querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      radio.checked = true;
+    });
+  });
+</script>
+{% endblock %}
